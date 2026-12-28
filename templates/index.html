@@ -271,6 +271,166 @@ button { background: linear-gradient(90deg, #ff6b81, #a55eea, #45aaf2); color: w
 .message { background: #263b59; border-left-color: #ff9ff3; }
 footer { color: #dcdde1; }
 
+
+/* FREDRICA DASHBOARD DESIGN */
+.dashboard-section {
+    margin: 25px 0;
+    padding: 22px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #251044, #123d58, #124b42);
+    border: 1px solid rgba(255,255,255,.2);
+    box-shadow: 0 10px 28px rgba(0,0,0,.25);
+    color: white;
+}
+
+.dashboard-heading {
+    text-align: center;
+    font-size: 25px;
+    margin: 0 0 5px;
+    background: linear-gradient(90deg, #ff66c4, #ffe66d, #64e8ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.dashboard-subtitle {
+    text-align: center;
+    margin: 0 0 22px;
+    color: #e5e5ff;
+}
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dashboard-stat {
+    padding: 19px 12px;
+    text-align: center;
+    border-radius: 17px;
+    color: #fff;
+    box-shadow: 0 5px 15px rgba(0,0,0,.2);
+}
+
+.stat-products {
+    background: linear-gradient(135deg, #ff4fa3, #9b35d1);
+}
+
+.stat-qr {
+    background: linear-gradient(135deg, #168fe5, #25c6cf);
+}
+
+.stat-barcode {
+    background: linear-gradient(135deg, #13a879, #b5a51b);
+}
+
+.stat-icon {
+    display: block;
+    font-size: 29px;
+    margin-bottom: 7px;
+}
+
+.dashboard-stat h3 {
+    font-size: 14px;
+    margin: 5px 0 9px;
+}
+
+.dashboard-stat p {
+    font-size: 30px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.dashboard-actions a {
+    display: inline-block;
+    padding: 12px 17px;
+    border-radius: 30px;
+    background: linear-gradient(90deg, #ff4fa3, #7c4dff);
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.dashboard-actions a:last-child {
+    background: linear-gradient(90deg, #168fe5, #13a879);
+}
+
+.recent-products {
+    padding: 16px;
+    border-radius: 15px;
+    background: rgba(0,0,0,.22);
+}
+
+.recent-products h3 {
+    margin-top: 0;
+    color: #ffe66d;
+}
+
+.recent-product-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 4px;
+    border-bottom: 1px solid rgba(255,255,255,.18);
+}
+
+.recent-product-row:last-child {
+    border-bottom: none;
+}
+
+.recent-product-row small {
+    display: block;
+    margin-top: 5px;
+    color: #e0e0ee;
+    overflow-wrap: anywhere;
+}
+
+.recent-code-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 12px;
+}
+
+.recent-code-status span {
+    background: rgba(255,255,255,.17);
+    padding: 5px 8px;
+    border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+    .dashboard-section {
+        padding: 15px;
+    }
+
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-stat {
+        padding: 15px;
+    }
+
+    .dashboard-stat p {
+        font-size: 27px;
+    }
+
+    .recent-product-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
 </style>
 </head>
 
@@ -289,7 +449,63 @@ footer { color: #dcdde1; }
     <h3>PROJECT WORK</h3>
 </header>
 
-<section class="card">
+
+<!-- FREDRICA DASHBOARD -->
+<section class="dashboard-section">
+    <h2 class="dashboard-heading">FREDRICA DASHBOARD</h2>
+    <p class="dashboard-subtitle">Your product management overview</p>
+
+    <div class="dashboard-stats">
+        <div class="dashboard-stat stat-products">
+            <span class="stat-icon">📦</span>
+            <h3>Total Products</h3>
+            <p>{{ total_products }}</p>
+        </div>
+
+        <div class="dashboard-stat stat-qr">
+            <span class="stat-icon">▦</span>
+            <h3>QR Codes Generated</h3>
+            <p>{{ total_qr }}</p>
+        </div>
+
+        <div class="dashboard-stat stat-barcode">
+            <span class="stat-icon">▥</span>
+            <h3>Barcodes Generated</h3>
+            <p>{{ total_barcodes }}</p>
+        </div>
+    </div>
+
+    <div class="dashboard-actions">
+        <a href="#add-product">＋ Add New Product</a>
+        <a href="#saved-products">⌕ Search / View Products</a>
+    </div>
+
+    <div class="recent-products">
+        <h3>Recently Registered Products</h3>
+
+        {% if recent_products %}
+            {% for item in recent_products %}
+            <div class="recent-product-row">
+                <div>
+                    <strong>{{ item.product_name }}</strong>
+                    <small>Product ID: {{ item.product_id }}</small>
+                </div>
+                <div class="recent-code-status">
+                    {% if item.qr_image %}<span>QR ✓</span>{% endif %}
+                    {% if item.barcode_image %}<span>Barcode ✓</span>{% endif %}
+                    {% if not item.qr_image and not item.barcode_image %}
+                        <span>No codes</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No products registered yet. Your recent products will appear here.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="card" id="add-product">
     <h2>Register New Product</h2>
 
     {% with messages = get_flashed_messages() %}
@@ -330,7 +546,7 @@ footer { color: #dcdde1; }
     </form>
 </section>
 
-<section class="card">
+<section class="card" id="saved-products">
     <h2>Saved Products & Generated Codes</h2>
 <form method="GET" action="/" class="search-form">
     <input

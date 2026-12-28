@@ -118,12 +118,37 @@ def index():
         ORDER BY id DESC
     """, (f"%{search}%", f"%{search}%")).fetchall()
 
+    # DASHBOARD_DATABASE_STATS
+    total_products = conn.execute(
+        "SELECT COUNT(*) FROM products"
+    ).fetchone()[0]
+
+    total_qr = conn.execute("""
+        SELECT COUNT(*) FROM products
+        WHERE COALESCE(qr_image, '') != ''
+    """).fetchone()[0]
+
+    total_barcodes = conn.execute("""
+        SELECT COUNT(*) FROM products
+        WHERE COALESCE(barcode_image, '') != ''
+    """).fetchone()[0]
+
+    recent_products = conn.execute("""
+        SELECT * FROM products
+        ORDER BY id DESC
+        LIMIT 5
+    """).fetchall()
+
     conn.close()
 
     return render_template(
         "index.html",
         products=products,
-        search=search
+        search=search,
+        total_products=total_products,
+        total_qr=total_qr,
+        total_barcodes=total_barcodes,
+        recent_products=recent_products
     )
 
 @app.route("/edit/<int:product_id>", methods=["GET", "POST"])
