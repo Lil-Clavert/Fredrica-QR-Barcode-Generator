@@ -37,6 +37,8 @@ def initialize_database():
     """)
     conn.commit()
     conn.close()
+initialize_database()
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "POST":
