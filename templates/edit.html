@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Product</title>
+
+    <style>
+        body {
+            background: #101010;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .card {
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 22px;
+            background: #1b1b1b;
+            border: 1px solid #d4af37;
+            border-radius: 12px;
+        }
+
+        h2 {
+            color: #d4af37;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input, textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            background: #080808;
+            color: white;
+            border: 1px solid #d4af37;
+            border-radius: 7px;
+        }
+
+        button, .back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 18px;
+            background: #d4af37;
+            color: black;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+.price-input {
+    display: flex;
+    align-items: center;
+    margin-top: 7px;
+    border: 1px solid #d4af37;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #080808;
+}
+
+.price-input span {
+    padding: 12px;
+    background: #d4af37;
+    color: #000;
+    font-weight: bold;
+}
+
+.price-input input {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: white;
+    padding: 12px;
+}
+    
+/* COLOURFUL RAINBOW THEME */
+body {
+    background: linear-gradient(135deg, #24103f, #102b50, #123d3b);
+}
+
+.card {
+    background: linear-gradient(145deg, #342052, #173b59);
+    border: 2px solid #e84393;
+}
+
+h2 { color: #ff9ff3; }
+
+label { color: #7bed9f; }
+
+input, textarea {
+    background: #18243f;
+    color: white;
+    border: 2px solid #54a0ff;
+}
+
+button, .back {
+    background: linear-gradient(90deg, #ff6b81, #a55eea, #45aaf2);
+    color: white;
+}
+
+.price-input {
+    background: #18243f;
+    border-color: #feca57;
+}
+
+.price-input span {
+    background: linear-gradient(90deg, #feca57, #ff9f43);
+    color: #302000;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Edit Product</h2>
+
+    <form method="POST">
+
+    <label>Product Name</label>
+    <input type="text" name="product_name"
+           value="{{ product.product_name }}" required>
+
+    <label>Product ID</label>
+    <input type="text" name="product_id"
+           value="{{ product.product_id }}" required>
+
+    <label>Product Price</label>
+    <div class="price-input">
+        <span>GH₵</span>
+        <input type="number" name="price"
+               value="{{ (product.price or '').replace('GH₵', '') }}"
+               placeholder="Enter amount"
+               min="0" step="0.01">
+    </div>
+
+    <label>Description</label>
+    <textarea name="description">{{ product.description or '' }}</textarea>
+
+    <button type="submit">SAVE CHANGES</button>
+</form>
+    <a href="/" class="back">BACK TO PRODUCTS</a>
+</div>
+
+</body>
+</html>

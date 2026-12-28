@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+database/
+static/codes/
+.env
+.venv/
+venv/
+app_backup.py
+app_search_backup.py
+index_search_backup.html
