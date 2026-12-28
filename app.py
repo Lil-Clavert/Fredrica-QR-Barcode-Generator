@@ -6,6 +6,7 @@ import barcode
 from barcode.writer import ImageWriter
 from pathlib import Path
 import uuid
+import os
 
 app = Flask(__name__)
 app.secret_key = "qr-barcode-project-key"
@@ -254,5 +255,9 @@ def delete_product(product_id):
     return redirect(url_for("index"))
 if __name__ == "__main__":
     initialize_database()
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False
+    )
 
