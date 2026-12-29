@@ -219,6 +219,16 @@ footer {
     margin: 12px 0;
 }
 
+
+.project-header .school-crest {
+    display: block;
+    width: 125px;
+    height: 125px;
+    object-fit: contain;
+    margin: 15px auto;
+    border-radius: 12px;
+}
+
 .project-header h2 {
     color: white;
     font-size: 20px;
@@ -441,6 +451,10 @@ footer { color: #dcdde1; }
     <h1>FREDRICA QR & BARCODE GENERATOR</h1>
 
     <p class="school-from">FROM</p>
+
+    <img src="{{ url_for('static', filename='images/school-crest.jpg') }}"
+         alt="John Ajekum Kufuor STEM Technical School Crest"
+         class="school-crest">
 
     <h2>JOHN AJEKUM KUFOUR STEM TECHNICAL</h2>
 
