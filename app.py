@@ -1,4 +1,3 @@
-
 from flask import Flask, render_template, request, redirect, url_for, flash
 import sqlite3
 import qrcode
@@ -9,11 +8,18 @@ import uuid
 import os
 
 app = Flask(__name__)
-app.secret_key = "qr-barcode-project-key"
+app.secret_key = os.environ.get(
+    "SECRET_KEY", "qr-barcode-project-key"
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "database" / "products.db"
 CODE_DIR = BASE_DIR / "static" / "codes"
+
+PUBLIC_BASE_URL = os.environ.get(
+    "PUBLIC_BASE_URL",
+    "https://fredrica-qr-generator.onrender.com"
+).rstrip("/")
 
 CODE_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -23,6 +29,8 @@ def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
+
+
 def initialize_database():
     conn = get_db()
     conn.execute("""
@@ -38,7 +46,47 @@ def initialize_database():
     """)
     conn.commit()
     conn.close()
+
+
+def product_public_url(product_id):
+    return f"{PUBLIC_BASE_URL}/product/{product_id}"
+
+
+def generate_qr(image_name, product_url):
+    qr = qrcode.QRCode(
+        version=None,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=10,
+        border=4
+    )
+    qr.add_data(product_url)
+    qr.make(fit=True)
+    image = qr.make_image(fill_color="black", back_color="white")
+    image.save(CODE_DIR / image_name)
+
+
+def generate_barcode(image_name, product_url):
+    code_class = barcode.get_barcode_class("code128")
+    code = code_class(product_url, writer=ImageWriter())
+
+    output_base = CODE_DIR / Path(image_name).stem
+
+    saved_path = code.save(
+        str(output_base),
+        options={
+            "module_width": 0.30,
+            "module_height": 25,
+            "quiet_zone": 6,
+            "font_size": 10,
+            "text_distance": 5,
+            "write_text": True
+        }
+    )
+    return Path(saved_path).name
+
+
 initialize_database()
+
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -58,6 +106,7 @@ def index():
             return redirect(url_for("index"))
 
         conn = get_db()
+
         existing = conn.execute(
             "SELECT id FROM products WHERE product_id = ?",
             (product_id,)
@@ -68,50 +117,58 @@ def index():
             flash("This Product ID already exists.")
             return redirect(url_for("index"))
 
-        filename = uuid.uuid4().hex
         qr_image = ""
         barcode_image = ""
+        filename = uuid.uuid4().hex
 
-        product_data = (
-            f"Product Name: {name}\n"
-            f"Product ID: {product_id}\n"
-            f"Price: {price}\n"
-            f"Description: {description}"
-        )
+        try:
+            # Insert first to obtain the permanent database ID.
+            cursor = conn.execute("""
+                INSERT INTO products
+                (product_name, product_id, price, description,
+                 qr_image, barcode_image)
+                VALUES (?, ?, ?, ?, '', '')
+            """, (name, product_id, price, description))
 
-        if code_type in ("qr", "both"):
-            qr = qrcode.make(product_data)
-            qr_image = filename + "_qr.png"
-            qr.save(CODE_DIR / qr_image)
+            database_id = cursor.lastrowid
+            product_url = product_public_url(database_id)
 
-        if code_type in ("barcode", "both"):
-            try:
-                code_class = barcode.get_barcode_class("code128")
-                code = code_class(product_id, writer=ImageWriter())
-                barcode_image = filename + "_barcode.png"
-                code.save(str(CODE_DIR / (filename + "_barcode")))
-            except Exception as error:
-                conn.close()
-                flash("Barcode error: " + str(error))
-                return redirect(url_for("index"))
+            if code_type in ("qr", "both"):
+                qr_image = filename + "_qr.png"
+                generate_qr(qr_image, product_url)
 
-        conn.execute("""
-            INSERT INTO products
-            (product_name, product_id, price, description,
-             qr_image, barcode_image)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (
-            name, product_id, price, description,
-            qr_image, barcode_image
-        ))
+            if code_type in ("barcode", "both"):
+                barcode_image = generate_barcode(
+                    filename + "_barcode.png",
+                    product_url
+                )
 
-        conn.commit()
+            conn.execute("""
+                UPDATE products
+                SET qr_image = ?, barcode_image = ?
+                WHERE id = ?
+            """, (qr_image, barcode_image, database_id))
+
+            conn.commit()
+
+        except Exception as error:
+            conn.rollback()
+
+            for image_name in (qr_image, barcode_image):
+                if image_name:
+                    image_path = CODE_DIR / image_name
+                    if image_path.is_file():
+                        image_path.unlink()
+
+            conn.close()
+            flash("Code generation failed: " + str(error))
+            return redirect(url_for("index"))
+
         conn.close()
-
-        flash("Product and code generated successfully!")
+        flash("Product registered and website-linked codes generated!")
         return redirect(url_for("index"))
-    search = request.args.get("search", "").strip()
 
+    search = request.args.get("search", "").strip()
     conn = get_db()
 
     products = conn.execute("""
@@ -121,7 +178,6 @@ def index():
         ORDER BY id DESC
     """, (f"%{search}%", f"%{search}%")).fetchall()
 
-    # DASHBOARD_DATABASE_STATS
     total_products = conn.execute(
         "SELECT COUNT(*) FROM products"
     ).fetchone()[0]
@@ -138,8 +194,7 @@ def index():
 
     recent_products = conn.execute("""
         SELECT * FROM products
-        ORDER BY id DESC
-        LIMIT 5
+        ORDER BY id DESC LIMIT 5
     """).fetchall()
 
     conn.close()
@@ -153,6 +208,24 @@ def index():
         total_barcodes=total_barcodes,
         recent_products=recent_products
     )
+
+
+@app.route("/product/<int:product_id>")
+def product_page(product_id):
+    conn = get_db()
+
+    product = conn.execute(
+        "SELECT * FROM products WHERE id = ?",
+        (product_id,)
+    ).fetchone()
+
+    conn.close()
+
+    if not product:
+        return render_template("product.html", product=None), 404
+
+    return render_template("product.html", product=product)
+
 
 @app.route("/edit/<int:product_id>", methods=["GET", "POST"])
 def edit_product(product_id):
@@ -177,7 +250,9 @@ def edit_product(product_id):
         if not name or not new_id:
             conn.close()
             flash("Product name and ID are required.")
-            return redirect(url_for("edit_product", product_id=product_id))
+            return redirect(url_for(
+                "edit_product", product_id=product_id
+            ))
 
         existing = conn.execute(
             "SELECT id FROM products WHERE product_id = ? AND id != ?",
@@ -187,35 +262,44 @@ def edit_product(product_id):
         if existing:
             conn.close()
             flash("This Product ID already exists.")
-            return redirect(url_for("edit_product", product_id=product_id))
+            return redirect(url_for(
+                "edit_product", product_id=product_id
+            ))
 
-        product_data = (
-            f"Product Name: {name}\n"
-            f"Product ID: {new_id}\n"
-            f"Price: {price}\n"
-            f"Description: {description}"
-        )
+        qr_image = product["qr_image"] or ""
+        barcode_image = product["barcode_image"] or ""
+        product_url = product_public_url(product_id)
 
-        if product["qr_image"]:
-            qr = qrcode.make(product_data)
-            qr.save(CODE_DIR / product["qr_image"])
+        try:
+            if qr_image:
+                generate_qr(qr_image, product_url)
 
-        if product["barcode_image"]:
-            code_class = barcode.get_barcode_class("code128")
-            code = code_class(new_id, writer=ImageWriter())
-            barcode_base = CODE_DIR / Path(product["barcode_image"]).stem
-            code.save(str(barcode_base))
+            if barcode_image:
+                barcode_image = generate_barcode(
+                    barcode_image, product_url
+                )
 
-        conn.execute("""
-            UPDATE products
-            SET product_name = ?, product_id = ?,
-                price = ?, description = ?
-            WHERE id = ?
-        """, (name, new_id, price, description, product_id))
+            conn.execute("""
+                UPDATE products
+                SET product_name = ?, product_id = ?,
+                    price = ?, description = ?, qr_image = ?, barcode_image = ?
+                WHERE id = ?
+            """, (
+                name, new_id, price, description,
+                qr_image, barcode_image, product_id
+            ))
 
-        conn.commit()
+            conn.commit()
+
+        except Exception as error:
+            conn.rollback()
+            conn.close()
+            flash("Update failed: " + str(error))
+            return redirect(url_for(
+                "edit_product", product_id=product_id
+            ))
+
         conn.close()
-
         flash("Product updated successfully!")
         return redirect(url_for("index"))
 
@@ -253,6 +337,8 @@ def delete_product(product_id):
 
     flash("Product deleted successfully!")
     return redirect(url_for("index"))
+
+
 if __name__ == "__main__":
     initialize_database()
     app.run(
@@ -260,4 +346,3 @@ if __name__ == "__main__":
         port=int(os.environ.get("PORT", 5000)),
         debug=False
     )
-

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FREDRICA | Product Information</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            background: linear-gradient(135deg, #10051e, #102b43, #123d35);
+            min-height: 100vh;
+        }
+        .page {
+            max-width: 720px;
+            margin: 20px auto;
+            padding: 25px;
+            border-radius: 22px;
+            background: rgba(15, 15, 30, .92);
+            border: 2px solid #d4af37;
+            box-shadow: 0 12px 35px rgba(0,0,0,.35);
+        }
+        header { text-align: center; }
+        .crest {
+            width: 115px;
+            height: 115px;
+            object-fit: contain;
+            margin: 12px auto;
+        }
+        h1 {
+            color: #e6b94f;
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+        h2 { color: #ffe28a; font-size: 19px; }
+        .from { color: #ddd; letter-spacing: 3px; }
+        .department { color: #8ee8d1; }
+        .product {
+            margin-top: 28px;
+            padding: 22px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #342052, #173b59);
+            border: 1px solid #e6b94f;
+        }
+        .product h2 {
+            text-align: center;
+            color: #ffcf70;
+            font-size: 25px;
+        }
+        .detail {
+            padding: 13px;
+            margin: 10px 0;
+            border-radius: 10px;
+            background: rgba(255,255,255,.09);
+            overflow-wrap: anywhere;
+        }
+        .label { color: #7bedc1; font-weight: bold; }
+        .home {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            border-radius: 25px;
+            background: linear-gradient(90deg, #ff4fa3, #7c4dff);
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        footer {
+            text-align: center;
+            color: #bbb;
+            margin-top: 25px;
+            font-size: 13px;
+        }
+        @media(max-width: 480px) {
+            .page { padding: 16px; }
+            h1 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <header>
+        <h1>WELCOME TO</h1>
+        <h1>FREDRICA QR &amp; BARCODE GENERATOR</h1>
+        <p class="from">FROM</p>
+        <img class="crest"
+             src="{{ url_for('static', filename='images/school-crest.jpg') }}"
+             alt="School crest">
+        <h2>JOHN AJEKUM KUFUOR STEM TECHNICAL</h2>
+        <p>COMPUTER SCIENCE DEPARTMENT</p>
+        <p class="department">PROJECT WORK</p>
+    </header>
+
+    {% if product %}
+    <section class="product">
+        <h2>PRODUCT INFORMATION</h2>
+        <div class="detail">
+            <span class="label">Product Name:</span>
+            {{ product.product_name }}
+        </div>
+        <div class="detail">
+            <span class="label">Product ID:</span>
+            {{ product.product_id }}
+        </div>
+        <div class="detail">
+            <span class="label">Price:</span>
+            {% if product.price %}
+                {% if product.price.startswith('GH₵') %}
+                    {{ product.price }}
+                {% else %}
+                    GH₵{{ product.price }}
+                {% endif %}
+            {% else %}
+                Not provided
+            {% endif %}
+        </div>
+        <div class="detail">
+            <span class="label">Description:</span>
+            {{ product.description or 'No description provided.' }}
+        </div>
+    </section>
+    {% else %}
+        <section class="product">
+            <h2>Product not found</h2>
+            <p>This product may have been removed or the link may be incorrect.</p>
+        </section>
+    {% endif %}
+
+    <div style="text-align:center">
+        <a class="home" href="{{ url_for('index') }}">VISIT MAIN WEBSITE</a>
+    </div>
+
+    <footer>
+        FREDRICA QR &amp; BARCODE GENERATOR<br>
+        John Ajekum Kufuor STEM Technical
+    </footer>
+</div>
+</body>
+</html>

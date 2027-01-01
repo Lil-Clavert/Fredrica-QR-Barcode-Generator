@@ -582,7 +582,7 @@ footer { color: #dcdde1; }
             <p><strong>Product ID:</strong>
                 {{ product.product_id }}</p>
 
-                {{ product.price or 'Not provided' }}<p><strong>Price:</strong>
+                <p><strong>Price:</strong>
 {% if product.price %}
     {% if product.price.startswith('GH₵') %}
         {{ product.price }}
@@ -596,6 +596,15 @@ footer { color: #dcdde1; }
 
             <p><strong>Description:</strong>
                 {{ product.description or 'No description' }}</p>
+
+            <p>
+                <a class="download"
+                   href="{{ url_for('product_page', product_id=product.id) }}"
+                   target="_blank">
+                    OPEN PUBLIC PRODUCT PAGE
+                </a>
+            </p>
+
 
             {% if product.qr_image %}
             <h4>QR Code</h4>
