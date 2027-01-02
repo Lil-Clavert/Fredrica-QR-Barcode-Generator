@@ -58,7 +58,7 @@ app.config.update(
 
 PUBLIC_BASE_URL = os.environ.get(
     "PUBLIC_BASE_URL",
-    "https://fredrica-qr-generator.onrender.com"
+    "https://fredrica-qr-barcode-generator.onrender.com"
 ).rstrip("/")
 
 logging.basicConfig(level=logging.INFO)
