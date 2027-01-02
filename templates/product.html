@@ -121,6 +121,14 @@
             <span class="label">Description:</span>
             {{ product.description or 'No description provided.' }}
         </div>
+        <div class="detail">
+            <span class="label">Created By:</span>
+            {% if product.creator_username %}
+                @{{ product.creator_username }}
+            {% else %}
+                Not recorded
+            {% endif %}
+        </div>
     </section>
     {% else %}
         <section class="product">

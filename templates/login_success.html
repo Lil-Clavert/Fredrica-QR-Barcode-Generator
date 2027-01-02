@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login Successful | Fredrica</title>
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    min-height:100vh;
+    padding:20px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#100c20,#172b50,#123d3b);
+    font-family:Arial,sans-serif;
+    color:white;
+}
+.card{
+    width:100%;
+    max-width:500px;
+    padding:30px 22px;
+    text-align:center;
+    background:linear-gradient(145deg,#342052,#173b59);
+    border:2px solid #e84393;
+    border-radius:18px;
+}
+.thanks{
+    color:#7bed9f;
+    font-size:22px;
+    font-weight:bold;
+}
+.project{
+    color:#feca57;
+    font-size:25px;
+    font-weight:bold;
+    line-height:1.4;
+    margin:15px 0;
+}
+.from{
+    color:#ff9ff3;
+    letter-spacing:5px;
+    font-size:19px;
+    margin:20px 0;
+}
+.crest{
+    width:130px;
+    height:130px;
+    object-fit:contain;
+    background:white;
+    border-radius:50%;
+    padding:7px;
+    margin:10px auto;
+}
+.school{
+    color:#feca57;
+    font-size:21px;
+    line-height:1.5;
+}
+.department{
+    color:#7bed9f;
+    font-size:17px;
+}
+button{
+    width:100%;
+    padding:15px;
+    margin-top:25px;
+    border:0;
+    border-radius:8px;
+    background:linear-gradient(90deg,#ff6b81,#a55eea,#45aaf2);
+    color:white;
+    font-weight:bold;
+    font-size:16px;
+}
+</style>
+</head>
+<body>
+<div class="card">
+
+    <div class="thanks">THANK YOU FOR LOGGING INTO</div>
+
+    <div class="project">
+        FREDRICA QR &amp; BARCODE GENERATOR
+    </div>
+
+    <div class="from">FROM</div>
+
+    <img
+        class="crest"
+        src="{{ url_for('static', filename='images/school-crest.jpg') }}"
+        alt="School crest"
+    >
+
+    <div class="school">
+        JOHN AJEKUM KUFOUR STEM TECHNICAL
+    </div>
+
+    <div class="department">
+        COMPUTER SCIENCE DEPARTMENT
+    </div>
+
+    <form method="GET" action="{{ url_for('index') }}">
+        <button type="submit">CONTINUE TO DASHBOARD</button>
+    </form>
+
+</div>
+</body>
+</html>

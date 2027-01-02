@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome | Fredrica QR Generator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #100c20, #172b50, #123d3b);
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+.card {
+    width: 100%;
+    max-width: 460px;
+    padding: 28px 24px;
+    text-align: center;
+    background: linear-gradient(145deg, #342052, #173b59);
+    border: 2px solid #e84393;
+    border-radius: 18px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.4);
+}
+
+.crest {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
+    margin: 0 auto 15px;
+    background: white;
+    border-radius: 50%;
+    padding: 7px;
+}
+
+h1 {
+    margin: 12px 0;
+    color: #ff9ff3;
+    font-size: 30px;
+    letter-spacing: 3px;
+}
+
+.to {
+    color: #7bed9f;
+    font-size: 18px;
+    letter-spacing: 4px;
+}
+
+.project {
+    color: #feca57;
+    font-size: 23px;
+    line-height: 1.4;
+    font-weight: bold;
+}
+
+.subtitle {
+    color: #ddd;
+    margin: 18px 0;
+}
+
+label {
+    display: block;
+    margin-top: 18px;
+    text-align: left;
+    color: #7bed9f;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-top: 7px;
+    background: #18243f;
+    border: 2px solid #54a0ff;
+    border-radius: 7px;
+    color: white;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 22px;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #ff6b81, #a55eea, #45aaf2);
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+a {
+    color: #feca57;
+}
+
+.message {
+    padding: 10px;
+    margin: 10px 0;
+    background: #263c50;
+    border-radius: 7px;
+}
+
+.links {
+    margin-top: 18px;
+    line-height: 2;
+}
+</style>
+</head>
+
+<body>
+<div class="card">
+
+    <img
+        class="crest"
+        src="{{ url_for('static', filename='images/school-crest.jpg') }}"
+        alt="School crest"
+    >
+
+    <h1>WELCOME</h1>
+    <div class="to">TO</div>
+
+    <div class="project">
+        FREDRICA QR &amp; BARCODE GENERATOR
+    </div>
+
+    <p class="subtitle">Please Login</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <label>Username or Email</label>
+        <input type="text" name="identity" required>
+
+        <label>Password</label>
+        <input type="password" name="password" required>
+
+        <button type="submit">LOGIN</button>
+    </form>
+
+    <div class="links">
+        <a href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+        <br>
+        <a href="{{ url_for('register') }}">Create Account</a>
+    </div>
+
+</div>
+</body>
+</html>

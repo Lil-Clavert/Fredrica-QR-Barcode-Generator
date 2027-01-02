@@ -3,3 +3,5 @@ qrcode[pil]
 python-barcode
 Pillow
 gunicorn
+
+psycopg[binary]>=3.3,<4
